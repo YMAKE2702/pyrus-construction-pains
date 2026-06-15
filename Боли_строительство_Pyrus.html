@@ -1,0 +1,1080 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Боли управления стройкой — Pyrus BPMS</title>
+<style>
+/* ─── DESIGN TOKENS ───────────────────────────────────── */
+:root {
+  /* palette */
+  --bg:          #FFFFFF;
+  --surface:     #F8FAFC;
+  --surface-2:   #F1F5F9;
+  --border:      #E2E8F0;
+  --border-2:    #CBD5E1;
+
+  --ink:         #0F172A;
+  --ink-2:       #334155;
+  --ink-3:       #64748B;
+  --ink-4:       #94A3B8;
+
+  --blue:        #1D4ED8;
+  --blue-lt:     #EFF6FF;
+  --blue-md:     #BFDBFE;
+  --blue-2:      #1E40AF;
+
+  --red:         #DC2626;
+  --red-lt:      #FEF2F2;
+  --red-md:      #FECACA;
+
+  --green:       #16A34A;
+  --green-lt:    #F0FDF4;
+  --green-md:    #BBF7D0;
+
+  --amber:       #D97706;
+  --amber-lt:    #FFFBEB;
+
+  /* matrix heat levels */
+  --heat-0: transparent;
+  --heat-1: #DBEAFE;
+  --heat-2: #93C5FD;
+  --heat-3: #3B82F6;
+
+  --r-sm: 4px;
+  --r:    8px;
+  --r-lg: 12px;
+  --r-xl: 16px;
+
+  --shadow-sm: 0 1px 2px rgba(15,23,42,.06);
+  --shadow:    0 4px 12px rgba(15,23,42,.08);
+  --shadow-lg: 0 12px 32px rgba(15,23,42,.12);
+
+  --font: 'Inter', system-ui, -apple-system, sans-serif;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+body {
+  font-family: var(--font);
+  background: var(--bg);
+  color: var(--ink);
+  font-size: 15px;
+  line-height: 1.65;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ─── NAV ─────────────────────────────────────────────── */
+nav {
+  position: sticky; top: 0; z-index: 200;
+  height: 52px;
+  background: rgba(255,255,255,.95);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--border);
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 0 40px;
+}
+.nav-logo {
+  display: flex; align-items: center; gap: 10px;
+  font-size: 13px; font-weight: 700; color: var(--blue);
+  text-decoration: none; letter-spacing: -0.01em;
+}
+.nav-logo-icon {
+  width: 26px; height: 26px; background: var(--blue);
+  border-radius: 6px; display: flex; align-items: center; justify-content: center;
+  color: #fff; font-size: 12px; font-weight: 800;
+}
+.nav-tabs { display: flex; gap: 2px; list-style: none; }
+.nav-tabs button {
+  border: none; background: none; cursor: pointer;
+  font-family: var(--font); font-size: 13px; font-weight: 500;
+  color: var(--ink-3); padding: 6px 12px; border-radius: var(--r-sm);
+  transition: all .15s;
+}
+.nav-tabs button:hover { background: var(--surface); color: var(--ink); }
+.nav-tabs button.on { background: var(--blue-lt); color: var(--blue); }
+
+/* ─── LAYOUT WRAPPER ──────────────────────────────────── */
+.wrap { max-width: 1200px; margin: 0 auto; padding: 0 40px; }
+
+/* ─── HERO ────────────────────────────────────────────── */
+.hero { padding: 64px 0 56px; display: grid; grid-template-columns: 1fr 380px; gap: 64px; align-items: start; }
+.hero-eyebrow {
+  display: inline-flex; align-items: center; gap: 6px;
+  font-size: 11px; font-weight: 700; letter-spacing: .08em;
+  text-transform: uppercase; color: var(--blue);
+  background: var(--blue-lt); padding: 4px 10px; border-radius: 20px;
+  margin-bottom: 20px;
+}
+h1.hero-h {
+  font-size: clamp(34px, 4vw, 52px); font-weight: 800;
+  letter-spacing: -.03em; line-height: 1.08; color: var(--ink);
+  margin-bottom: 18px;
+}
+h1.hero-h span { color: var(--red); }
+.hero-lead { font-size: 16px; color: var(--ink-2); line-height: 1.7; margin-bottom: 28px; max-width: 480px; }
+.hero-stats { display: flex; gap: 16px; flex-wrap: wrap; }
+.hstat {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: var(--r); padding: 14px 18px;
+}
+.hstat-n {
+  font-size: 24px; font-weight: 800; letter-spacing: -.02em; line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+.hstat-n.r { color: var(--red); }
+.hstat-n.g { color: var(--green); }
+.hstat-n.b { color: var(--blue); }
+.hstat-l { font-size: 11px; color: var(--ink-3); margin-top: 3px; font-weight: 500; }
+
+/* Hero cost panel */
+.hero-panel {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: var(--r-xl); overflow: hidden;
+  box-shadow: var(--shadow);
+}
+.panel-top {
+  padding: 20px 22px 16px;
+  border-bottom: 1px solid var(--border);
+}
+.panel-label { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .08em; color: var(--ink-3); margin-bottom: 6px; }
+.panel-big {
+  font-size: 44px; font-weight: 800; letter-spacing: -.04em;
+  color: var(--red); line-height: 1; font-variant-numeric: tabular-nums;
+}
+.panel-big span { font-size: 16px; color: var(--ink-3); font-weight: 500; margin-left: 4px; }
+.panel-rows { padding: 4px 0; }
+.panel-row {
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 9px 22px; font-size: 13px;
+  transition: background .12s; cursor: default;
+}
+.panel-row:hover { background: var(--border); }
+.panel-row-l { color: var(--ink-2); }
+.panel-row-r { font-weight: 600; color: var(--red); font-variant-numeric: tabular-nums; }
+
+/* ─── TIMELINE (signature element) ───────────────────── */
+.tl-wrap {
+  margin: 0 0 56px;
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: var(--r-xl); padding: 28px 32px;
+}
+.tl-hed { font-size: 13px; font-weight: 600; color: var(--ink-3); margin-bottom: 24px; }
+.tl-track-row { position: relative; padding-bottom: 16px; }
+.tl-bar-bg { height: 6px; background: var(--border-2); border-radius: 3px; margin: 0 0; position: relative; }
+.tl-bar-fill { height: 100%; border-radius: 3px; width: 0; transition: width 1.4s cubic-bezier(.4,0,.2,1);
+  background: linear-gradient(90deg, var(--green) 0%, var(--amber) 45%, var(--red) 100%); }
+.tl-stages { display: grid; grid-template-columns: repeat(4,1fr); gap: 0; margin-top: 14px; }
+.tl-stage { text-align: center; cursor: default; position: relative; }
+.tl-dot {
+  width: 12px; height: 12px; border-radius: 50%; margin: 0 auto 10px;
+  border: 2px solid var(--border-2); background: var(--bg);
+  position: relative; top: -25px; z-index: 2; transition: all .2s;
+}
+.tl-dot.g { border-color: var(--green); background: var(--green); }
+.tl-dot.a { border-color: var(--amber); background: var(--amber); }
+.tl-dot.r { border-color: var(--red); background: var(--red); }
+.tl-stage-label { font-size: 12px; color: var(--ink-2); font-weight: 500; }
+.tl-stage-sub { font-size: 11px; color: var(--ink-4); margin-top: 2px; }
+.tl-stage-pct { font-size: 12px; font-weight: 700; margin-top: 4px; }
+.tl-stage-pct.g { color: var(--green); }
+.tl-stage-pct.a { color: var(--amber); }
+.tl-stage-pct.r { color: var(--red); }
+
+/* Hover card on stage */
+.tl-card {
+  display: none; position: absolute; bottom: calc(100% + 8px); left: 50%;
+  transform: translateX(-50%); width: 230px; z-index: 30;
+  background: var(--ink); color: #fff; border-radius: var(--r-lg);
+  padding: 14px 16px; font-size: 12px; line-height: 1.6;
+  box-shadow: var(--shadow-lg); pointer-events: none; text-align: left;
+}
+.tl-card::after {
+  content: ''; position: absolute; top: 100%; left: 50%; transform: translateX(-50%);
+  border: 6px solid transparent; border-top-color: var(--ink);
+}
+.tl-card strong { font-weight: 700; font-size: 13px; display: block; margin-bottom: 5px; }
+.tl-stage:hover .tl-card { display: block; }
+.tl-foot { font-size: 11px; color: var(--ink-4); text-align: center; margin-top: 8px; }
+
+/* ─── SECTION HEADER ──────────────────────────────────── */
+.sec-label { font-size: 11px; font-weight: 700; letter-spacing: .09em; text-transform: uppercase; color: var(--blue); margin-bottom: 8px; }
+.sec-h { font-size: clamp(22px,3vw,32px); font-weight: 800; letter-spacing: -.025em; color: var(--ink); margin-bottom: 6px; }
+.sec-sub { font-size: 14px; color: var(--ink-3); margin-bottom: 36px; max-width: 560px; }
+hr.div { border: none; border-top: 1px solid var(--border); margin: 0 40px; }
+.section { padding: 60px 0; scroll-margin-top: 60px; }
+
+/* ─── PAIN CARDS ──────────────────────────────────────── */
+.pain-grid { display: grid; grid-template-columns: repeat(auto-fill,minmax(320px,1fr)); gap: 14px; }
+.pc {
+  background: var(--bg); border: 1px solid var(--border);
+  border-radius: var(--r-lg); overflow: hidden;
+  transition: box-shadow .2s, border-color .2s, transform .15s; cursor: pointer;
+}
+.pc:hover { box-shadow: var(--shadow); transform: translateY(-2px); }
+.pc.open { border-color: var(--green-md); box-shadow: 0 0 0 3px var(--green-lt); }
+.pc-head { padding: 16px 18px 12px; display: flex; align-items: flex-start; gap: 12px; }
+.pc-num {
+  flex-shrink: 0; width: 28px; height: 28px; border-radius: 6px;
+  font-size: 11px; font-weight: 700; display: flex; align-items: center; justify-content: center;
+  background: var(--red-lt); color: var(--red); font-variant-numeric: tabular-nums;
+}
+.pc.open .pc-num { background: var(--green-lt); color: var(--green); }
+.pc-title { font-size: 14px; font-weight: 700; color: var(--ink); line-height: 1.3; }
+.pc-who { font-size: 11px; color: var(--ink-3); margin-top: 3px; }
+.pc-body { padding: 0 18px 12px; }
+.pc-problem {
+  font-size: 13px; color: var(--ink-2); line-height: 1.6;
+  border-left: 2px solid var(--red-md); padding-left: 12px;
+}
+.pc.open .pc-problem { border-color: var(--green-md); }
+.pc-solution {
+  margin-top: 10px; padding: 12px; border-radius: var(--r);
+  background: var(--green-lt); border: 1px solid var(--green-md);
+  font-size: 12px; color: var(--ink-2); line-height: 1.6; display: none;
+}
+.pc-solution .sh { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; color: var(--green); margin-bottom: 5px; }
+.pc-solution.on { display: block; }
+.pc-foot {
+  border-top: 1px solid var(--border); padding: 9px 18px;
+  display: flex; justify-content: space-between; align-items: center;
+}
+.pc-badge {
+  font-size: 11px; font-weight: 600; padding: 3px 8px; border-radius: 20px;
+  background: var(--red-lt); color: var(--red); font-variant-numeric: tabular-nums;
+}
+.pc.open .pc-badge { background: var(--green-lt); color: var(--green); }
+.pc-btn {
+  background: none; border: none; cursor: pointer; font-family: var(--font);
+  font-size: 12px; color: var(--ink-3); display: flex; align-items: center; gap: 5px;
+  transition: color .15s; padding: 2px 0;
+}
+.pc-btn:hover { color: var(--green); }
+.pc-btn-ico { display: inline-block; transition: transform .2s; font-size: 14px; }
+.pc-btn-ico.on { transform: rotate(180deg); }
+
+/* ─── MATRIX ──────────────────────────────────────────── */
+.matrix-shell {
+  display: grid; grid-template-columns: 220px 1fr;
+  border: 1px solid var(--border); border-radius: var(--r-xl); overflow: hidden;
+  background: var(--bg); box-shadow: var(--shadow);
+}
+
+/* Left column - pain labels */
+.mx-pain-col {
+  border-right: 1px solid var(--border); background: var(--surface);
+}
+.mx-pain-col-head {
+  height: 72px; padding: 12px 16px; border-bottom: 1px solid var(--border);
+  display: flex; align-items: flex-end;
+}
+.mx-label-head { font-size: 11px; font-weight: 700; color: var(--ink-3); text-transform: uppercase; letter-spacing: .07em; }
+.mx-pain-item {
+  padding: 0 16px;
+  height: 56px; display: flex; align-items: center;
+  border-bottom: 1px solid var(--border);
+  cursor: pointer; transition: background .15s;
+  gap: 10px;
+}
+.mx-pain-item:last-child { border-bottom: none; }
+.mx-pain-item:hover { background: var(--blue-lt); }
+.mx-pain-item.active { background: var(--blue-lt); }
+.mx-pain-item.active .mx-pain-num { background: var(--blue); color: #fff; }
+.mx-pain-num {
+  flex-shrink: 0; width: 22px; height: 22px; border-radius: 4px;
+  background: var(--red-lt); color: var(--red); font-size: 10px;
+  font-weight: 700; display: flex; align-items: center; justify-content: center;
+  font-variant-numeric: tabular-nums;
+}
+.mx-pain-name { font-size: 12px; font-weight: 500; color: var(--ink); line-height: 1.3; }
+
+/* Right column - modules + cells */
+.mx-main { overflow-x: auto; }
+.mx-modules-row {
+  display: grid; border-bottom: 1px solid var(--border);
+  height: 72px;
+}
+.mx-module-head {
+  padding: 8px 10px; border-right: 1px solid var(--border);
+  display: flex; flex-direction: column; justify-content: center;
+  cursor: pointer; transition: background .15s;
+}
+.mx-module-head:last-child { border-right: none; }
+.mx-module-head:hover { background: var(--blue-lt); }
+.mx-module-head.active { background: var(--blue-lt); }
+.mx-module-num {
+  font-size: 9px; font-weight: 700; color: var(--blue); text-transform: uppercase;
+  letter-spacing: .07em; margin-bottom: 3px;
+}
+.mx-module-name { font-size: 11px; font-weight: 600; color: var(--ink); line-height: 1.3; }
+
+/* Grid rows */
+.mx-grid-row {
+  display: grid; border-bottom: 1px solid var(--border);
+  height: 56px;
+}
+.mx-grid-row:last-child { border-bottom: none; }
+.mx-cell {
+  border-right: 1px solid var(--border);
+  display: flex; align-items: center; justify-content: center;
+  cursor: pointer; transition: all .15s; position: relative;
+}
+.mx-cell:last-child { border-right: none; }
+
+/* Heat levels */
+.mx-cell[data-heat="0"] { background: transparent; }
+.mx-cell[data-heat="1"] { background: #DBEAFE; }
+.mx-cell[data-heat="2"] { background: #93C5FD; }
+.mx-cell[data-heat="3"] { background: #3B82F6; }
+
+.mx-cell:hover { filter: brightness(.88); z-index: 2; }
+.mx-cell.active { outline: 2px solid var(--blue-2); outline-offset: -2px; z-index: 3; }
+.mx-cell.row-active[data-heat="0"] { background: #F0F9FF; }
+.mx-cell.col-active[data-heat="0"] { background: #F0F9FF; }
+
+/* Cell dot */
+.mx-cell-dot {
+  width: 10px; height: 10px; border-radius: 50%;
+  background: rgba(255,255,255,.8);
+}
+.mx-cell[data-heat="0"] .mx-cell-dot { display: none; }
+.mx-cell[data-heat="1"] .mx-cell-dot { background: #1D4ED8; opacity: .35; }
+.mx-cell[data-heat="2"] .mx-cell-dot { background: #1D4ED8; opacity: .6; }
+.mx-cell[data-heat="3"] .mx-cell-dot { background: #fff; }
+
+/* Tooltip on cell */
+.mx-cell-tooltip {
+  display: none; position: absolute; bottom: calc(100% + 6px); left: 50%;
+  transform: translateX(-50%); z-index: 50;
+  background: var(--ink); color: #fff; font-size: 11px; line-height: 1.5;
+  padding: 8px 12px; border-radius: var(--r); width: 190px; pointer-events: none;
+  box-shadow: var(--shadow-lg);
+}
+.mx-cell-tooltip::after {
+  content:''; position: absolute; top: 100%; left: 50%; transform: translateX(-50%);
+  border: 5px solid transparent; border-top-color: var(--ink);
+}
+.mx-cell:hover .mx-cell-tooltip { display: block; }
+
+/* Detail panel */
+.mx-detail {
+  border-top: 1px solid var(--border); padding: 20px 24px;
+  background: var(--blue-lt); display: none;
+}
+.mx-detail.on { display: block; }
+.mx-detail-row { display: flex; gap: 32px; align-items: flex-start; }
+.mx-detail-pain { flex: 1; }
+.mx-detail-module { flex: 1; }
+.mx-detail-connection { flex: 1.5; }
+.mx-detail-tag {
+  font-size: 10px; font-weight: 700; text-transform: uppercase;
+  letter-spacing: .08em; padding: 2px 7px; border-radius: 20px;
+  display: inline-block; margin-bottom: 6px;
+}
+.dt-pain { background: var(--red-lt); color: var(--red); }
+.dt-module { background: var(--green-lt); color: var(--green); }
+.dt-connection { background: var(--blue-md); color: var(--blue-2); }
+.mx-detail-name { font-size: 14px; font-weight: 700; color: var(--ink); margin-bottom: 5px; }
+.mx-detail-desc { font-size: 12px; color: var(--ink-2); line-height: 1.6; }
+.mx-detail-divider { width: 1px; background: var(--blue-md); flex-shrink: 0; align-self: stretch; margin: 0 4px; }
+.mx-legend {
+  display: flex; gap: 16px; padding: 10px 16px;
+  border-top: 1px solid var(--border); background: var(--surface);
+  border-bottom-left-radius: var(--r-xl); border-bottom-right-radius: var(--r-xl);
+  flex-wrap: wrap;
+}
+.mx-legend-item { display: flex; align-items: center; gap: 6px; font-size: 11px; color: var(--ink-3); }
+.mx-legend-swatch {
+  width: 16px; height: 10px; border-radius: 2px;
+  border: 1px solid rgba(0,0,0,.08);
+}
+
+/* ─── BEFORE/AFTER CHARTS ─────────────────────────────── */
+.charts-grid { display: grid; grid-template-columns: repeat(auto-fill,minmax(240px,1fr)); gap: 14px; }
+.chart-card {
+  background: var(--bg); border: 1px solid var(--border);
+  border-radius: var(--r-lg); padding: 18px; overflow: hidden; position: relative;
+}
+.chart-card::before { content:''; position:absolute; top:0; left:0; right:0; height:3px; }
+.chart-card.ct { --ac: var(--red); }
+.chart-card.cp { --ac: var(--blue); }
+.chart-card.cm { --ac: var(--green); }
+.chart-card::before { background: var(--ac); }
+.cc-label { font-size: 12px; font-weight: 500; color: var(--ink-2); margin-bottom: 14px; line-height: 1.4; }
+.cc-compare { display: flex; align-items: flex-end; gap: 10px; margin-bottom: 14px; }
+.cc-val { font-size: 24px; font-weight: 800; letter-spacing: -.02em; line-height: 1; font-variant-numeric: tabular-nums; }
+.cc-val.bad { color: var(--red); }
+.cc-val.good { color: var(--green); }
+.cc-arr { font-size: 16px; color: var(--ink-4); line-height: 1.6; }
+.cc-bars { display: flex; flex-direction: column; gap: 5px; }
+.cc-bar-row { display: flex; align-items: center; gap: 8px; }
+.cc-bar-lbl { font-size: 10px; color: var(--ink-3); width: 34px; font-weight: 500; }
+.cc-bar-track { flex: 1; height: 6px; background: var(--border); border-radius: 3px; overflow: hidden; }
+.cc-bar-fill { height: 100%; border-radius: 3px; width: 0; transition: width 1.2s cubic-bezier(.4,0,.2,1); }
+.cc-bar-fill.bad { background: var(--red); }
+.cc-bar-fill.good { background: var(--green); }
+.cc-bar-num { font-size: 10px; font-weight: 600; width: 42px; text-align: right; font-variant-numeric: tabular-nums; }
+.cc-bar-num.bad { color: var(--red); }
+.cc-bar-num.good { color: var(--green); }
+
+/* ─── THREE LEVELS ────────────────────────────────────── */
+.levels { display: grid; grid-template-columns: repeat(3,1fr); border: 1px solid var(--border); border-radius: var(--r-xl); overflow: hidden; }
+.lv {
+  padding: 28px 24px; border-right: 1px solid var(--border);
+}
+.lv:last-child { border-right: none; }
+.lv::before { content:''; display:block; height:3px; margin: -28px -24px 20px; }
+.lv:nth-child(1)::before { background: var(--red); }
+.lv:nth-child(2)::before { background: var(--blue); }
+.lv:nth-child(3)::before { background: var(--green); }
+.lv-tag {
+  display: inline-block; font-size: 10px; font-weight: 700;
+  text-transform: uppercase; letter-spacing: .08em;
+  padding: 3px 8px; border-radius: 20px; margin-bottom: 10px;
+}
+.lv:nth-child(1) .lv-tag { background: var(--red-lt); color: var(--red); }
+.lv:nth-child(2) .lv-tag { background: var(--blue-lt); color: var(--blue); }
+.lv:nth-child(3) .lv-tag { background: var(--green-lt); color: var(--green); }
+.lv-h { font-size: 17px; font-weight: 800; letter-spacing: -.02em; color: var(--ink); margin-bottom: 6px; }
+.lv-hz {
+  font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 20px;
+  display: inline-block; margin-bottom: 14px;
+}
+.lv:nth-child(1) .lv-hz { background: var(--red-lt); color: var(--red); }
+.lv:nth-child(2) .lv-hz { background: var(--blue-lt); color: var(--blue); }
+.lv:nth-child(3) .lv-hz { background: var(--green-lt); color: var(--green); }
+.lv-desc { font-size: 12px; color: var(--ink-3); margin-bottom: 16px; line-height: 1.55; }
+.lv-list { list-style: none; }
+.lv-li {
+  font-size: 12px; color: var(--ink-2); padding: 6px 0;
+  border-bottom: 1px solid var(--border); display: flex; gap: 8px;
+}
+.lv-li:last-child { border-bottom: none; }
+.lv-li-d { width: 4px; height: 4px; border-radius: 50%; background: var(--border-2); flex-shrink: 0; margin-top: 7px; }
+
+/* ─── ROI ─────────────────────────────────────────────── */
+.roi-card { background: var(--bg); border: 1px solid var(--border); border-radius: var(--r-xl); overflow: hidden; box-shadow: var(--shadow-sm); }
+.roi-head {
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 16px 22px; border-bottom: 1px solid var(--border);
+}
+.roi-head-t { font-size: 14px; font-weight: 700; color: var(--ink); }
+.roi-leg { display: flex; gap: 14px; }
+.roi-leg-i { display: flex; align-items: center; gap: 5px; font-size: 11px; color: var(--ink-3); }
+.roi-leg-dot { width: 8px; height: 8px; border-radius: 2px; }
+.roi-rows { }
+.roi-row {
+  display: grid; grid-template-columns: 210px 1fr;
+  gap: 20px; align-items: center; padding: 10px 22px;
+  border-bottom: 1px solid var(--border);
+}
+.roi-row:last-child { border-bottom: none; }
+.roi-row-l { font-size: 12px; font-weight: 500; color: var(--ink-2); line-height: 1.4; }
+.roi-bars { display: flex; flex-direction: column; gap: 4px; }
+.roi-bar-r { display: flex; align-items: center; gap: 10px; }
+.roi-bar-n { font-size: 10px; color: var(--ink-4); width: 42px; font-weight: 500; }
+.roi-bar-t { flex: 1; height: 10px; background: var(--border); border-radius: 5px; overflow: hidden; }
+.roi-bar-f { height: 100%; border-radius: 5px; width: 0; transition: width 1.3s cubic-bezier(.4,0,.2,1); }
+.roi-bar-f.bad { background: var(--red); }
+.roi-bar-f.good { background: var(--green); }
+.roi-bar-v { font-size: 11px; font-weight: 700; width: 130px; font-variant-numeric: tabular-nums; }
+.roi-bar-v.bad { color: var(--red); }
+.roi-bar-v.good { color: var(--green); }
+
+/* ─── FOOTER ──────────────────────────────────────────── */
+.ft {
+  border-top: 1px solid var(--border); padding: 28px 40px;
+  display: flex; justify-content: space-between; align-items: center;
+  max-width: 1200px; margin: 0 auto; font-size: 12px; color: var(--ink-3);
+}
+.ft-logo { font-size: 15px; font-weight: 800; color: var(--blue); letter-spacing: -.01em; }
+.ft-tags { display: flex; gap: 6px; margin-top: 6px; }
+.ftag { padding: 2px 8px; border-radius: 20px; font-size: 10px; font-weight: 700; }
+.ftag.g { background: var(--green-lt); color: var(--green); }
+.ftag.r { background: var(--red-lt); color: var(--red); }
+
+@media (max-width: 900px) {
+  .hero { grid-template-columns: 1fr; gap: 32px; }
+  .levels { grid-template-columns: 1fr; }
+  .matrix-shell { grid-template-columns: 160px 1fr; }
+  nav { padding: 0 20px; }
+  .nav-tabs { display: none; }
+  .wrap { padding: 0 20px; }
+  .ft { flex-direction: column; gap: 16px; }
+}
+</style>
+</head>
+<body>
+
+<nav>
+  <a class="nav-logo" href="#" onclick="return false">
+    <div class="nav-logo-icon">A</div>
+    Артель × Pyrus BPMS
+  </a>
+  <ul class="nav-tabs">
+    <li><button onclick="goTo('pains')" class="on">Боли</button></li>
+    <li><button onclick="goTo('matrix')">Матрица</button></li>
+    <li><button onclick="goTo('effects')">Эффекты</button></li>
+    <li><button onclick="goTo('levels')">Три уровня</button></li>
+    <li><button onclick="goTo('roi')">ROI</button></li>
+  </ul>
+</nav>
+
+<!-- HERO -->
+<div class="wrap">
+  <div class="hero">
+    <div>
+      <div class="hero-eyebrow">● Управление строительными проектами</div>
+      <h1 class="hero-h">Восемь болей,<br>которые стоят<br><span>миллионы</span></h1>
+      <p class="hero-lead">Строительный проект теряет деньги не на стройке — он теряет их когда управление перестаёт видеть реальность. Pyrus закрывает каждую из этих причин через три уровня управления.</p>
+      <div class="hero-stats">
+        <div class="hstat"><div class="hstat-n r">90→14</div><div class="hstat-l">дней цикл ИД</div></div>
+        <div class="hstat"><div class="hstat-n g">+15%</div><div class="hstat-l">производительность бригад</div></div>
+        <div class="hstat"><div class="hstat-n b">1–3</div><div class="hstat-l">месяца окупаемость</div></div>
+        <div class="hstat"><div class="hstat-n r">500–2500%</div><div class="hstat-l">ROI за год</div></div>
+      </div>
+    </div>
+    <div class="hero-panel">
+      <div class="panel-top">
+        <div class="panel-label">Типовые потери — объект 500 млн ₽/год</div>
+        <div class="panel-big"><span id="counter">0</span><span> млн ₽</span></div>
+      </div>
+      <div class="panel-rows">
+        <div class="panel-row"><span class="panel-row-l">Кассовые разрывы по ИД</span><span class="panel-row-r">15–50 млн ₽</span></div>
+        <div class="panel-row"><span class="panel-row-l">Простои бригад (фронт не готов)</span><span class="panel-row-r">8–25 млн ₽</span></div>
+        <div class="panel-row"><span class="panel-row-l">Хранение МТР сверх плана</span><span class="panel-row-r">3–30 млн ₽</span></div>
+        <div class="panel-row"><span class="panel-row-l">ФОТ лишних планировщиков</span><span class="panel-row-r">~11 млн ₽</span></div>
+        <div class="panel-row"><span class="panel-row-l">Переделки из-за неверных чертежей</span><span class="panel-row-r">1–5 млн ₽</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TIMELINE -->
+  <div class="tl-wrap">
+    <div class="tl-hed">Когда внедрять Pyrus? Влияние решения на капекс проекта по стадиям</div>
+    <div class="tl-track-row">
+      <div class="tl-bar-bg"><div class="tl-bar-fill" id="tlBar"></div></div>
+      <div class="tl-stages">
+        <div class="tl-stage">
+          <div class="tl-dot g"></div>
+          <div class="tl-stage-label">Концепция</div>
+          <div class="tl-stage-sub">0–10% реализации</div>
+          <div class="tl-stage-pct g">60–80% влияния</div>
+          <div class="tl-card"><strong>✓ Лучший момент</strong>Влияние на капекс максимально. Стоимость внедрения — 0,01–0,05% от капекса. ROI 500–2500% за первый год.</div>
+        </div>
+        <div class="tl-stage">
+          <div class="tl-dot g"></div>
+          <div class="tl-stage-label">Проектирование</div>
+          <div class="tl-stage-sub">10–20% реализации</div>
+          <div class="tl-stage-pct g">40–60% влияния</div>
+          <div class="tl-card"><strong>✓ Ещё хорошо</strong>Процессы управления ещё не сложились. Внедрение проходит без переломки накопленных данных.</div>
+        </div>
+        <div class="tl-stage">
+          <div class="tl-dot a"></div>
+          <div class="tl-stage-label">Активная стройка</div>
+          <div class="tl-stage-sub">30–60% реализации</div>
+          <div class="tl-stage-pct a">15–30% влияния</div>
+          <div class="tl-card"><strong>⚠ Возможно, но дороже</strong>Нужно переобучение и перенос данных. Стоимость внедрения в 5–10 раз выше, чем на старте.</div>
+        </div>
+        <div class="tl-stage">
+          <div class="tl-dot r"></div>
+          <div class="tl-stage-label">Финишная прямая</div>
+          <div class="tl-stage-sub">70–100% реализации</div>
+          <div class="tl-stage-pct r">&lt; 5% влияния</div>
+          <div class="tl-card"><strong>✗ Нецелесообразно</strong>«Все решения уже приняты» (Даич, 2026). ROI ничтожный. Ждите следующий объект.</div>
+        </div>
+      </div>
+    </div>
+    <div class="tl-foot">Наведите на стадию для деталей</div>
+  </div>
+</div>
+
+<hr class="div">
+
+<!-- PAINS -->
+<div class="wrap section" id="pains">
+  <div class="sec-label">Часть 1 — Боли</div>
+  <h2 class="sec-h">Восемь классов проблем</h2>
+  <p class="sec-sub">Кликните на карточку — увидите как Pyrus решает эту боль</p>
+  <div class="pain-grid" id="painGrid"></div>
+</div>
+
+<hr class="div">
+
+<!-- MATRIX -->
+<div class="wrap section" id="matrix">
+  <div class="sec-label">Часть 2 — Матрица связей</div>
+  <h2 class="sec-h">Какой модуль Pyrus закрывает какую боль</h2>
+  <p class="sec-sub">Кликните на ячейку, боль или модуль — получите детальное объяснение связи</p>
+
+  <div class="matrix-shell">
+    <!-- Pain labels -->
+    <div class="mx-pain-col">
+      <div class="mx-pain-col-head"><div class="mx-label-head">Боль</div></div>
+      <div id="mxPainCol"></div>
+    </div>
+    <!-- Main grid -->
+    <div class="mx-main">
+      <div class="mx-modules-row" id="mxModulesRow" style="display:grid"></div>
+      <div id="mxGrid"></div>
+      <div class="mx-detail" id="mxDetail">
+        <div class="mx-detail-row" id="mxDetailRow"></div>
+      </div>
+      <div class="mx-legend">
+        <div class="mx-legend-item"><div class="mx-legend-swatch" style="background:#DBEAFE"></div>Слабая связь</div>
+        <div class="mx-legend-item"><div class="mx-legend-swatch" style="background:#93C5FD"></div>Средняя связь</div>
+        <div class="mx-legend-item"><div class="mx-legend-swatch" style="background:#3B82F6"></div>Сильная связь</div>
+        <div class="mx-legend-item" style="margin-left:auto;font-size:11px;color:var(--ink-4)">Кликните на ячейку для деталей</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<hr class="div">
+
+<!-- EFFECTS -->
+<div class="wrap section" id="effects">
+  <div class="sec-label">Часть 3 — Эффекты</div>
+  <h2 class="sec-h">Измеримые результаты внедрения</h2>
+  <p class="sec-sub">Типовой объект 500 млн ₽. Данные: iBeam (Гришин, 2026), Даич (Smart Engineers, 2026), McKinsey (2020)</p>
+  <div class="charts-grid" id="chartsGrid"></div>
+</div>
+
+<hr class="div">
+
+<!-- LEVELS -->
+<div class="wrap section" id="levels">
+  <div class="sec-label">Часть 4 — Методология</div>
+  <h2 class="sec-h">Три уровня управления в Pyrus</h2>
+  <p class="sec-sub">От стратегического планирования до выдачи бригаде готового пакета документов</p>
+  <div class="levels">
+    <div class="lv">
+      <div class="lv-tag">Уровень 1 · Стратегический</div>
+      <div class="lv-h">КУСГ</div>
+      <div class="lv-hz">Горизонт: весь проект</div>
+      <div class="lv-desc">Комплексный укрупнённый сетевой график. Вехи, бюджетные рубежи, макротехнология. Скелет, к которому привязываются два других уровня.</div>
+      <ul class="lv-list">
+        <li class="lv-li"><div class="lv-li-d"></div>Аудитория: РП, ГИП, инвестор</li>
+        <li class="lv-li"><div class="lv-li-d"></div>Обновляется по факту вех</li>
+        <li class="lv-li"><div class="lv-li-d"></div>Связь с WBS и бюджетом</li>
+        <li class="lv-li"><div class="lv-li-d"></div>Основа для SPI и CPI</li>
+      </ul>
+    </div>
+    <div class="lv">
+      <div class="lv-tag">Уровень 2 · Операционный</div>
+      <div class="lv-h">Волна + Ограничения</div>
+      <div class="lv-hz">Горизонт: 120–180 дней</div>
+      <div class="lv-desc">Набегающая волна: захватки 1–2 недели. К каждой — план снятия ограничений с персональными дедлайнами. Каждое ограничение = фамилия + срок.</div>
+      <ul class="lv-list">
+        <li class="lv-li"><div class="lv-li-d"></div>Аудитория: ПТО, координатор</li>
+        <li class="lv-li"><div class="lv-li-d"></div>Жёлтый сигнал за 7 дней</li>
+        <li class="lv-li"><div class="lv-li-d"></div>Не ломает КУСГ при рисках</li>
+        <li class="lv-li"><div class="lv-li-d"></div>Адресность: каждое = фамилия</li>
+      </ul>
+    </div>
+    <div class="lv">
+      <div class="lv-tag">Уровень 3 · Исполнительный</div>
+      <div class="lv-h">Бригадный пакет</div>
+      <div class="lv-hz">Горизонт: 1–2 недели</div>
+      <div class="lv-desc">Чертежи + ведомость объёмов + спецификация материалов — только для этой захватки. Выдаётся координатором фронтов за 5–14 дней до старта.</div>
+      <ul class="lv-list">
+        <li class="lv-li"><div class="lv-li-d"></div>Аудитория: прораб, бригада</li>
+        <li class="lv-li"><div class="lv-li-d"></div>Только нужные листы РД</li>
+        <li class="lv-li"><div class="lv-li-d"></div>Бригада входит без простоев</li>
+        <li class="lv-li"><div class="lv-li-d"></div>+15% производительности</li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+<hr class="div">
+
+<!-- ROI -->
+<div class="wrap section" id="roi">
+  <div class="sec-label">Часть 5 — Экономика</div>
+  <h2 class="sec-h">Потери до и после внедрения Pyrus</h2>
+  <p class="sec-sub">Объект 500 млн ₽ в год</p>
+  <div class="roi-card">
+    <div class="roi-head">
+      <div class="roi-head-t">Сравнение потерь по категориям</div>
+      <div class="roi-leg">
+        <div class="roi-leg-i"><div class="roi-leg-dot" style="background:var(--red)"></div>До Pyrus</div>
+        <div class="roi-leg-i"><div class="roi-leg-dot" style="background:var(--green)"></div>С Pyrus</div>
+      </div>
+    </div>
+    <div class="roi-rows" id="roiRows"></div>
+  </div>
+</div>
+
+<div class="wrap">
+  <div class="ft">
+    <div>
+      <div class="ft-logo">Артель</div>
+      <div style="margin-top:4px">info@artelsoftware.ru · artelsoftware.ru · Санкт-Петербург</div>
+      <div class="ft-tags">
+        <span class="ftag g">ROI 500–2500%</span>
+        <span class="ftag r">Окупаемость 1–3 мес.</span>
+      </div>
+    </div>
+    <div style="text-align:right">
+      Источники: Даич (Smart Engineers, 2026)<br>
+      iBeam — Изотов, Гришин, Пустяков (2026)<br>
+      McKinsey (2020) · KPMG Construction Survey (2023)
+    </div>
+  </div>
+</div>
+
+<script>
+/* ── DATA ─────────────────────────────────────────────── */
+const PAINS = [
+  {id:1,title:'График-фотообои',who:'Руководитель проекта',cat:'Планирование',cost:'4–6 ч/нед.',eff:'Дашборд заменяет звонки прорабам',
+   prob:'График сделали, напечатали, повесили на стену. Прорабы на площадке ничего о нём не знают. Офисный КУСГ — горизонт 2 года, прораб — горизонт 2 недели. Нет механизма передачи плана на площадку в понятном формате.',
+   sol:'Три уровня управления: КУСГ → набегающая волна (120–180 дней) с захватками → бригадный пакет. Прораб получает только нужные чертежи, ведомость объёмов и спецификацию для своей захватки — за 5–14 дней до старта.'},
+  {id:2,title:'ИД: кассовый разрыв в бумагах',who:'ПТО, Финансовый директор',cat:'Документация',cost:'15–50 млн ₽/год',eff:'0 кассовых разрывов по ИД',
+   prob:'4–8 случаев задержки КС-2 в год. Каждый — 25–45 рабочих дней задержки оплаты. АОСР оформляются постфактум по памяти. Совещания констатируют свершившееся — не предотвращают.',
+   sol:'АОСР на объекте до закрытия конструкции — мобильная форма + фото + GPS. ТН подписывает в тот же день (SLA 2 дня). Ограничение загорается жёлтым за 14 дней до дедлайна. КС-2 блокируется, пока ИД не закрыта на 100%.'},
+  {id:3,title:'МТР: оборудование неизвестно где',who:'Снабженец, Прораб',cat:'Снабжение',cost:'3–30 млн ₽/год',eff:'> 95% МТР с известным статусом',
+   prob:'Заказал поздно — простой. Заказал рано — склад 0,1–0,5 млн/день. Три несвязанные системы: MS Project, Excel, email. Координировать поставки с графиком вручную невозможно.',
+   sol:'JIT back-scheduling: дата заказа = дата работ − lead time. QR-код на каждую единицу от завода. Сканирование с телефона = автообновление статуса МТР. Предупреждение о ранней поставке со стоимостью хранения.'},
+  {id:4,title:'Кассовый разрыв',who:'Финансовый директор, Казначей',cat:'Финансы',cost:'Разрыв 40–80 млн ₽',eff:'Алерт казначею за 3 недели',
+   prob:'Платёжный план в Excel не связан с реальным статусом ИД. «Если у вехи план смещается вправо, план платежей тоже смещается» (Даич, 2026). Разрыв обнаруживается когда деньги нужны вчера.',
+   sol:'% комплектности ИД → прогноз даты платежа. При изменении ИД или МТР — платёжный календарь пересчитывается мгновенно. Rolling 13-недельный cash flow. Дифф-алерт казначею за 3 недели.'},
+  {id:5,title:'Закупки: непрозрачность',who:'Менеджер по закупкам',cat:'Закупки',cost:'5–15% от НМЦК',eff:'Честная конкуренция. Маржа real-time',
+   prob:'Тендер в почте. Предложения конкурентов видны через общий ящик. Маржа генподрядного контракта неизвестна до финальной сдачи — убыток обнаруживается постфактум.',
+   sol:'Закрытый сбор предложений в Pyrus — видны только после дедлайна. Автоматическая сравнительная таблица. При каждом новом субподрядном договоре — автопересчёт маржи и алерт при падении ниже порога.'},
+  {id:6,title:'Подрядчики: документы нигде',who:'Технический надзор, ПТО',cat:'Коммуникации',cost:'Риск отказа ЗОС',eff:'18 → 3–5 дней закрытие предписания',
+   prob:'WhatsApp + email + «звонил вчера». Предписания ТН — в бумажный журнал. При сдаче ГСН выясняется, что предписание №14 никуда не передавалось и нарушение не устранено.',
+   sol:'Личный портал подрядчика в Pyrus без полной лицензии. Предписание с фото и GPS — в портале через 2 минуты. Открытое предписание блокирует оформление АОСР по данной позиции.'},
+  {id:7,title:'Финансовый контроль без трассировки',who:'ФД, Собственник',cat:'Финансы',cost:'5–15% бюджета к концу',eff:'Drill-down до каждого рубля в 1 клик',
+   prob:'Счёт на 12,4 млн руб. Что это? Ответы — 2–3 дня поиска по почте, 1С и папкам ПТО. Внебюджетные расходы без объяснений. При аудите восстановить историю решений невозможно.',
+   sol:'Каждый рубль: платёж → договор → КС-2 → кто согласовал → бюджетная или внебюджетная классификация. Drill-down в 1 клик. Внебюджетные — обязательное обоснование и отдельный маршрут.'},
+  {id:8,title:'Бригада пришла — фронта нет',who:'Генподрядчик, Координатор фронтов',cat:'Производство',cost:'8–25 млн ₽/год',eff:'+15% производительности за 2 мес.',
+   prob:'Бригада пришла — нет чертежей, нет материалов, нет допуска. 20–30% рабочего времени — простой. На 500 рабочих 7 планировщиков строят красивые КУСГ, не доходящие до площадки.',
+   sol:'За 120–180 дней до старта — автогенерация плана снятия ограничений. 1 Координатор фронтов вместо 7 планировщиков. Бригадный пакет: только нужные чертежи + ведомость + спецификация для захватки.'},
+];
+
+const MODULES = [
+  {id:'m1', name:'Двухуровневый\nграфик (КУСГ)', desc:'КУСГ — весь проект. Набегающая волна 120–180 дней — захватки по 1–2 недели. К каждой захватке автоматически привязываются ограничения из справочника.'},
+  {id:'m2', name:'План снятия\nограничений', desc:'Отдельная сущность от КУСГ. Каждое ограничение = фамилия + дедлайн + код привязки к работе. Не ломает граф. Жёлтый сигнал за 7 дней до дедлайна.'},
+  {id:'m3', name:'Бригадный\nпакет работ', desc:'Чертежи (только нужные листы РД) + ведомость объёмов + спецификация МТР для захватки. Выдаётся за 5–14 дней до старта. +15% производительности (кейс iBeam).'},
+  {id:'m4', name:'АОСР + Реестр\nИД', desc:'Мобильная форма АОСР до закрытия конструкций. Фото + GPS. SLA ТН — 2 дня. Автообновление реестра ИД. Блокировка КС-2 при незакрытой позиции.'},
+  {id:'m5', name:'QR-трекинг\nМТР + JIT', desc:'QR от завода до объекта. Статус обновляется при сканировании. Back-scheduling: дата заказа = дата работ − lead time. Предупреждение о ранней поставке со стоимостью хранения.'},
+  {id:'m6', name:'Динамический\nкассовый прогноз', desc:'% ИД → прогноз даты платежа. При изменении ИД или МТР платёжный календарь пересчитывается мгновенно + дифф-алерт казначею за 3 недели.'},
+];
+
+// heat: 0=none, 1=weak, 2=medium, 3=strong
+// [pain_index][module_index] → 0..3
+const MATRIX = [
+//      m1  m2  m3  m4  m5  m6
+  [     3,  2,  3,  0,  0,  0  ], // Боль 1: График-фотообои
+  [     1,  2,  0,  3,  0,  2  ], // Боль 2: ИД кассовый разрыв
+  [     1,  1,  0,  1,  3,  1  ], // Боль 3: МТР
+  [     0,  1,  0,  2,  1,  3  ], // Боль 4: Кассовый разрыв
+  [     1,  2,  0,  0,  1,  0  ], // Боль 5: Закупки
+  [     0,  1,  0,  3,  0,  0  ], // Боль 6: Подрядчики
+  [     0,  0,  0,  1,  0,  3  ], // Боль 7: Финансы
+  [     2,  3,  3,  1,  2,  1  ], // Боль 8: Бригада
+];
+
+// Explanation for each connection
+const CELL_DESC = {
+  '0-0':'КУСГ создаёт основу декомпозиции: из него формируются захватки, которые дают прорабу понятный горизонт работ вместо двухлетнего графика-плаката.',
+  '0-1':'Plan снятия ограничений гарантирует что к началу захватки всё готово — нет причины «не знать» про план.',
+  '0-2':'Бригадный пакет — прямой перевод графика на язык площадки: конкретные чертежи + ведомость для этой захватки.',
+  '1-1':'Незакрытое ограничение по ИД загорается жёлтым за 14 дней до дедлайна — есть время устранить до срыва КС-2.',
+  '1-3':'АОСР оформляется до закрытия конструкций — автоматически закрывает позицию ИД и разблокирует КС-2.',
+  '1-5':'% комплектности ИД напрямую влияет на прогноз даты платежа в кассовом прогнозе.',
+  '2-0':'Реестр МТР привязан к позициям КУСГ — задержка поставки автоматически пересчитывает зависимые работы.',
+  '2-1':'Срок поставки МТР включён в план снятия ограничений как критичный барьер до старта работ.',
+  '2-3':'Сертификат на материал привязывается при сканировании QR. Без сертификата — АОСР по позиции не создать.',
+  '2-4':'QR от завода + JIT back-scheduling: система знает где каждая единица МТР и когда её нужно получить.',
+  '2-5':'Задержка поставки МТР → автоматический сдвиг даты начала работ → автопересчёт платёжного календаря.',
+  '3-1':'Задержка снятия ограничений по ИД отражается в прогнозе закрытия документации.',
+  '3-3':'Незакрытая ИД = задержка КС-2 = задержка платежа. Прямая связь через реестр ИД.',
+  '3-4':'Задержка поставки МТР → смещение работ → смещение срока ИД → смещение платежа.',
+  '3-5':'Главная связь: % комплектности ИД конвертируется в прогноз даты платежа с точностью до дня.',
+  '4-0':'Тендерная документация ведётся в Pyrus, победитель автоматически создаёт договор и позицию бюджета.',
+  '4-1':'Маржа генподрядного контракта отслеживается через план ограничений субподрядного пакета.',
+  '4-4':'Закупка МТР проходит через тендерную процедуру Pyrus — QR-код присваивается при подписании договора.',
+  '5-1':'Открытое предписание — это ограничение в плане снятия. Оно блокирует АОСР по позиции.',
+  '5-3':'Предписание ТН привязано к позиции АОСР. Нарушение не устранено = АОСР не создать.',
+  '6-3':'Каждый платёж трассируется: платёж → КС-2 → АОСР → кто принял → кто согласовал.',
+  '6-5':'Drill-down до каждой строки cash flow: из какой КС-2 пришёл платёж, кто согласовал.',
+  '7-0':'КУСГ создаёт скелет захваток — без него бригадные пакеты нельзя сформировать.',
+  '7-1':'6000+ ограничений в плане для одного объекта — каждое устранено до старта захватки.',
+  '7-2':'Бригадный пакет — главное решение боли «фронта нет». +15% производительности (iBeam, 2026).',
+  '7-3':'Сертификаты на материалы в бригадном пакете позволяют оформить АОСР без поиска документов.',
+  '7-4':'МТР привязан к захватке; статус «на складе» разблокирует выдачу бригадного пакета.',
+  '7-5':'Если МТР задерживается — смещение захватки отражается в кассовом прогнозе автоматически.',
+};
+
+const METRICS = [
+  {label:'Цикл закрытия пакета ИД',bad:'90 дн',good:'14 дн',bp:100,gp:16,cls:'ct'},
+  {label:'Время закрытия предписания ТН',bad:'18 дн',good:'3–5 дн',bp:100,gp:25,cls:'ct'},
+  {label:'Время согласования платежа',bad:'14 дн',good:'3 дн',bp:100,gp:21,cls:'ct'},
+  {label:'МТР с известным статусом поставки',bad:'30%',good:'95%',bp:30,gp:95,cls:'cp'},
+  {label:'Производительность бригад',bad:'65%',good:'≥ 85%',bp:65,gp:85,cls:'cp'},
+  {label:'Управленческое время РП (ч/нед)',bad:'5 ч',good:'< 30 мин',bp:100,gp:10,cls:'ct'},
+];
+
+const ROI = [
+  {label:'Кассовые разрывы по ИД',bv:'15–50 млн ₽/год',gv:'0',bp:80,gp:2},
+  {label:'Простои бригад (неготовый фронт)',bv:'8–25 млн ₽/год',gv:'< 5 млн ₽/год',bp:50,gp:10},
+  {label:'Хранение МТР сверх плана',bv:'3–30 млн ₽/год',gv:'< 3 млн ₽/год',bp:55,gp:8},
+  {label:'ФОТ лишних планировщиков',bv:'~11 млн ₽/год',gv:'0 (1 координатор)',bp:100,gp:8},
+  {label:'Суммарные прямые потери',bv:'30–100 млн ₽/год',gv:'5–10 млн ₽/год',bp:100,gp:12},
+];
+
+/* ── RENDER PAINS ─────────────────────────────────────── */
+function renderPains() {
+  document.getElementById('painGrid').innerHTML = PAINS.map(p=>`
+    <div class="pc" id="pc${p.id}">
+      <div class="pc-head">
+        <div class="pc-num">${String(p.id).padStart(2,'0')}</div>
+        <div><div class="pc-title">${p.title}</div><div class="pc-who">${p.who}</div></div>
+      </div>
+      <div class="pc-body">
+        <div class="pc-problem">${p.prob}</div>
+        <div class="pc-solution" id="ps${p.id}">
+          <div class="sh">Решение в Pyrus</div>${p.sol}
+        </div>
+      </div>
+      <div class="pc-foot">
+        <span class="pc-badge" id="pb${p.id}">${p.cost}</span>
+        <button class="pc-btn" onclick="togglePain(${p.id})">
+          <span class="pc-btn-ico" id="pi${p.id}">▾</span>
+          <span id="pt${p.id}">Решение</span>
+        </button>
+      </div>
+    </div>`).join('');
+}
+function togglePain(id){
+  const sol=document.getElementById('ps'+id), ic=document.getElementById('pi'+id),
+        bt=document.getElementById('pt'+id), card=document.getElementById('pc'+id),
+        badge=document.getElementById('pb'+id);
+  const open=sol.classList.toggle('on');
+  ic.classList.toggle('on',open);
+  bt.textContent=open?'Скрыть':'Решение';
+  card.classList.toggle('open',open);
+  badge.textContent=open?PAINS[id-1].eff:PAINS[id-1].cost;
+}
+
+/* ── RENDER MATRIX ────────────────────────────────────── */
+let activePain=-1, activeModule=-1;
+
+function renderMatrix(){
+  const colCount=MODULES.length;
+  // Module headers
+  const mRow=document.getElementById('mxModulesRow');
+  mRow.style.gridTemplateColumns=`repeat(${colCount},1fr)`;
+  mRow.innerHTML=MODULES.map((m,mi)=>`
+    <div class="mx-module-head" id="mh${mi}" onclick="clickModule(${mi})">
+      <div class="mx-module-num">М${mi+1}</div>
+      <div class="mx-module-name">${m.name.replace('\n','<br>')}</div>
+    </div>`).join('');
+
+  // Pain labels
+  document.getElementById('mxPainCol').innerHTML=PAINS.map((p,pi)=>`
+    <div class="mx-pain-item" id="mpi${pi}" onclick="clickPain(${pi})">
+      <div class="mx-pain-num">${pi+1}</div>
+      <div class="mx-pain-name">${p.title}</div>
+    </div>`).join('');
+
+  // Grid
+  const grid=document.getElementById('mxGrid');
+  grid.innerHTML=PAINS.map((p,pi)=>`
+    <div class="mx-grid-row" style="grid-template-columns:repeat(${colCount},1fr)" id="mgr${pi}">
+      ${MODULES.map((m,mi)=>{
+        const heat=MATRIX[pi][mi];
+        const key=`${pi}-${mi}`;
+        const tip=CELL_DESC[key]||'';
+        return `<div class="mx-cell" id="mc${pi}_${mi}" data-heat="${heat}" data-pi="${pi}" data-mi="${mi}"
+          onclick="clickCell(${pi},${mi})">
+          <div class="mx-cell-dot"></div>
+          ${tip?`<div class="mx-cell-tooltip">${tip}</div>`:''}
+        </div>`;
+      }).join('')}
+    </div>`).join('');
+}
+
+function clearMatrix(){
+  document.querySelectorAll('.mx-pain-item,.mx-module-head').forEach(e=>e.classList.remove('active'));
+  document.querySelectorAll('.mx-cell').forEach(e=>e.classList.remove('active','row-active','col-active'));
+  document.getElementById('mxDetail').classList.remove('on');
+  activePain=-1; activeModule=-1;
+}
+
+function clickPain(pi){
+  if(activePain===pi&&activeModule===-1){clearMatrix();return;}
+  clearMatrix(); activePain=pi;
+  document.getElementById('mpi'+pi).classList.add('active');
+  for(let mi=0;mi<MODULES.length;mi++){
+    const cell=document.getElementById(`mc${pi}_${mi}`);
+    cell.classList.add(MATRIX[pi][mi]>0?'active':'row-active');
+  }
+  showDetail(pi,-1);
+}
+
+function clickModule(mi){
+  if(activeModule===mi&&activePain===-1){clearMatrix();return;}
+  clearMatrix(); activeModule=mi;
+  document.getElementById('mh'+mi).classList.add('active');
+  for(let pi=0;pi<PAINS.length;pi++){
+    const cell=document.getElementById(`mc${pi}_${mi}`);
+    cell.classList.add(MATRIX[pi][mi]>0?'active':'col-active');
+  }
+  showDetail(-1,mi);
+}
+
+function clickCell(pi,mi){
+  const key=pi+'-'+mi;
+  const same=activePain===pi&&activeModule===mi;
+  clearMatrix();
+  if(same)return;
+  activePain=pi; activeModule=mi;
+  document.getElementById('mpi'+pi).classList.add('active');
+  document.getElementById('mh'+mi).classList.add('active');
+  document.getElementById(`mc${pi}_${mi}`).classList.add('active');
+  showDetail(pi,mi);
+}
+
+function showDetail(pi,mi){
+  const det=document.getElementById('mxDetail');
+  const row=document.getElementById('mxDetailRow');
+  const heatLabels=['Нет связи','Слабая связь','Средняя связь','Сильная связь'];
+  let parts=[];
+
+  if(pi>=0){
+    const p=PAINS[pi];
+    parts.push(`<div class="mx-detail-pain">
+      <span class="mx-detail-tag dt-pain">Боль ${pi+1}</span>
+      <div class="mx-detail-name">${p.title}</div>
+      <div class="mx-detail-desc">${p.prob}</div>
+    </div>`);
+  }
+  if(pi>=0&&mi>=0){
+    parts.push(`<div class="mx-detail-divider"></div>`);
+    const heat=MATRIX[pi][mi];
+    const key=`${pi}-${mi}`;
+    const connDesc=CELL_DESC[key]||'Эти элементы взаимодействуют косвенно через другие модули.';
+    parts.push(`<div class="mx-detail-connection">
+      <span class="mx-detail-tag dt-connection">${heatLabels[heat]}</span>
+      <div class="mx-detail-name">Как связаны</div>
+      <div class="mx-detail-desc">${connDesc}</div>
+    </div>`);
+    parts.push(`<div class="mx-detail-divider"></div>`);
+  }
+  if(mi>=0){
+    const m=MODULES[mi];
+    parts.push(`<div class="mx-detail-module">
+      <span class="mx-detail-tag dt-module">М${mi+1} — Модуль Pyrus</span>
+      <div class="mx-detail-name">${m.name.replace('\n',' ')}</div>
+      <div class="mx-detail-desc">${m.desc}</div>
+    </div>`);
+  }
+  row.innerHTML=parts.join('');
+  det.classList.add('on');
+}
+
+/* ── RENDER CHARTS ────────────────────────────────────── */
+function renderCharts(){
+  document.getElementById('chartsGrid').innerHTML=METRICS.map(m=>`
+    <div class="chart-card ${m.cls}">
+      <div class="cc-label">${m.label}</div>
+      <div class="cc-compare">
+        <div class="cc-val bad">${m.bad}</div>
+        <div class="cc-arr">→</div>
+        <div class="cc-val good">${m.good}</div>
+      </div>
+      <div class="cc-bars">
+        <div class="cc-bar-row">
+          <div class="cc-bar-lbl">До</div>
+          <div class="cc-bar-track"><div class="cc-bar-fill bad" data-p="${m.bp}" style="width:0"></div></div>
+          <div class="cc-bar-num bad">${m.bad}</div>
+        </div>
+        <div class="cc-bar-row">
+          <div class="cc-bar-lbl">После</div>
+          <div class="cc-bar-track"><div class="cc-bar-fill good" data-p="${m.gp}" style="width:0"></div></div>
+          <div class="cc-bar-num good">${m.good}</div>
+        </div>
+      </div>
+    </div>`).join('');
+}
+
+/* ── RENDER ROI ───────────────────────────────────────── */
+function renderROI(){
+  document.getElementById('roiRows').innerHTML=ROI.map(r=>`
+    <div class="roi-row">
+      <div class="roi-row-l">${r.label}</div>
+      <div class="roi-bars">
+        <div class="roi-bar-r">
+          <div class="roi-bar-n">До</div>
+          <div class="roi-bar-t"><div class="roi-bar-f bad" data-p="${r.bp}" style="width:0"></div></div>
+          <div class="roi-bar-v bad">${r.bv}</div>
+        </div>
+        <div class="roi-bar-r">
+          <div class="roi-bar-n">После</div>
+          <div class="roi-bar-t"><div class="roi-bar-f good" data-p="${Math.max(r.gp,3)}" style="width:0"></div></div>
+          <div class="roi-bar-v good">${r.gv}</div>
+        </div>
+      </div>
+    </div>`).join('');
+}
+
+/* ── ANIMATIONS ───────────────────────────────────────── */
+function animBars(){
+  const io=new IntersectionObserver(entries=>{
+    entries.forEach(e=>{
+      if(!e.isIntersecting)return;
+      e.target.querySelectorAll('[data-p]').forEach(el=>{
+        setTimeout(()=>el.style.width=el.dataset.p+'%',80);
+      });
+      io.unobserve(e.target);
+    });
+  },{threshold:.25});
+  document.querySelectorAll('#chartsGrid,#roiRows').forEach(el=>io.observe(el));
+}
+
+function animCounter(){
+  const el=document.getElementById('counter');
+  let t=null; const end=65, dur=1600;
+  function step(ts){
+    if(!t)t=ts;
+    const p=Math.min((ts-t)/dur,1);
+    el.textContent=Math.round(end*(1-Math.pow(1-p,3)));
+    if(p<1)requestAnimationFrame(step);
+  }
+  setTimeout(()=>requestAnimationFrame(step),200);
+}
+
+function animTimeline(){
+  setTimeout(()=>document.getElementById('tlBar').style.width='100%',500);
+}
+
+/* ── NAV ──────────────────────────────────────────────── */
+function goTo(id){
+  document.getElementById(id)?.scrollIntoView({behavior:'smooth'});
+  document.querySelectorAll('.nav-tabs button').forEach(b=>b.classList.remove('on'));
+  event.currentTarget.classList.add('on');
+}
+const secIds=['pains','matrix','effects','levels','roi'];
+window.addEventListener('scroll',()=>{
+  let cur='';
+  secIds.forEach(id=>{
+    const el=document.getElementById(id);
+    if(el&&window.scrollY>=el.offsetTop-80)cur=id;
+  });
+  document.querySelectorAll('.nav-tabs button').forEach((b,i)=>b.classList.toggle('on',secIds[i]===cur));
+},{passive:true});
+
+/* ── INIT ─────────────────────────────────────────────── */
+renderPains();
+renderMatrix();
+renderCharts();
+renderROI();
+animBars();
+animCounter();
+animTimeline();
+</script>
+</body>
+</html>
